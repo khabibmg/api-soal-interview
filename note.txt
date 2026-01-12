@@ -1,0 +1,89 @@
+langkah langkah membuat web server menggunakan node js dan framework express
+||||||||||||||||||||||||||||||||||||||||||
+dokumentasi express :
+https://expressjs.com/en/starter/hello-world.html
+
+1. di terminal : 
+    npm init -y 
+    nanti akan nge create package.json otomatis. 
+
+2. kemudian masih di terminal :
+   install express
+    npm i express
+    (nanti otomatis ada folder node_modules, package-lock.json dan nanti akan masuk list dependencies hasil apa yang sudah di install)
+
+3. didalam package.json
+    tambahkan misal disini "service-api": "nodemon index.js",
+ 👇👇👇👇
+ "scripts": {
+    "service-api": "nodemon index.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+
+  di terminal runnya dengan mengetikkan 
+  👇👇👇👇
+  npm run service-api
+
+
+
+
+Routes user =====>
+const express = require("express");
+const router = express.Router();
+const db = require("./conect");
+const respon = require("./response");
+
+// GET all users
+router.get("/", (req, res) => {
+  const sql = "SELECT * FROM user";
+  db.query(sql, (err, hasil) => {
+    if (err) return respon(500, [], "Database error", res);
+    respon(200, hasil, "Data semua user", res);
+  });
+});
+
+// GET user by ID
+router.get("/:id", (req, res) => {
+  const id = req.params.id;
+  const sql = "SELECT * FROM user WHERE id_user = ?";
+  db.query(sql, [id], (err, hasil) => {
+    if (err) return respon(500, [], "Database error", res);
+    respon(200, hasil, `User dengan id ${id}`, res);
+  });
+});
+
+// POST user
+router.post("/", (req, res) => {
+  const { nama, email } = req.body;
+  const sql = "INSERT INTO user (nama, email) VALUES (?, ?)";
+  db.query(sql, [nama, email], (err, hasil) => {
+    if (err) return respon(500, [], "Gagal insert user", res);
+    respon(200, [{ isSuccess: hasil.affectedRows }], "User berhasil ditambahkan", res);
+  });
+});
+
+// PUT user
+router.put("/:id", (req, res) => {
+  const id = req.params.id;
+  const { nama, email } = req.body;
+  const sql = "UPDATE user SET nama = ?, email = ? WHERE id_user = ?";
+  db.query(sql, [nama, email, id], (err, hasil) => {
+    if (err) return respon(500, [], "Gagal update user", res);
+    respon(200, [{ isSuccess: hasil.affectedRows }], `User id ${id} berhasil diupdate`, res);
+  });
+});
+
+// DELETE user
+router.delete("/:id", (req, res) => {
+  const id = req.params.id;
+  const sql = "DELETE FROM user WHERE id_user = ?";
+  db.query(sql, [id], (err, hasil) => {
+    if (err) return respon(500, [], "Gagal hapus user", res);
+    respon(200, [{ isSuccess: hasil.affectedRows }], `User id ${id} berhasil dihapus`, res);
+  });
+});
+
+module.exports = router;
+
+
+akhir routes user <====================

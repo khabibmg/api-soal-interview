@@ -1,12 +1,7 @@
 const respon = (statusCode, data, message, res) => {
   res.status(statusCode).json({
-    playLoad: data,
+    data,
     message,
-    // metadata: {
-    //   prev: "",
-    //   next: "",
-    //   current: "",
-    // },
   });
 };
 
